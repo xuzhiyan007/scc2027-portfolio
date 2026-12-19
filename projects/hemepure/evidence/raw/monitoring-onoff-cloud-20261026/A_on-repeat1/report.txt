@@ -1,0 +1,62 @@
+Configured by file input-monitoring-on.xml with a 105337 site geometry.
+There were 2400 blocks, each with 512 sites (fluid and solid).
+Recorded 0 images.
+Ran with 4 threads.
+Ran for 10000 steps of an intended 10000.
+With 0.000200 seconds per time step.
+Sub-domains info:
+rank: 0, fluid sites: 0
+rank: 1, fluid sites: 33406
+rank: 2, fluid sites: 38311
+rank: 3, fluid sites: 33620
+Timing data:
+Name Local Min Mean Max
+Total 27.3 27.3 27.3 27.3
+Seed Decomposition 4.2e-08 4.2e-08 0.000207 0.000303
+Domain Decomposition 1.53e-06 1.53e-06 0.00297 0.00398
+File Read 0.00219 0.00219 0.0558 0.075
+Re Read 0 0 0 0
+Unzip 0 0 0.00575 0.00885
+Moves 0 0 0.000685 0.00104
+Parmetis 0 0 0 0
+Lattice Data initialisation 0.108 0.108 0.124 0.13
+Lattice Boltzmann 0.00492 0.00492 17.6 24.7
+LB calc only 0.00205 0.00205 17.5 24.5
+Monitoring 0.000446 0.000446 1.43 2.12
+MPI Send 0.00395 0.00395 0.0137 0.0181
+MPI Wait 26.9 0.207 8.02 26.9
+Simulation total 27.2 27.2 27.2 27.2
+Reading communications 0 0 0.0303 0.0452
+Parsing 0 0 0.0227 0.035
+Read IO 0 0 0.000146 0.000583
+Read Blocks prelim 0 0 0.000148 0.000242
+Read blocks all 0 0 0.0533 0.0723
+Move Forcing Counts 0 0 0 0
+Move Forcing Data 0 0 0 0
+Block Requirements 0 0 0 0
+Move Counts Sending 0 0 0 0
+Move Data Sending 0 0 0 0
+Populating moves list for decomposition optimisation 0 0 0 0
+Initial geometry reading 0 0 0 0
+Colloid initialisation 0 0 0 0
+Colloid position communication 0 0 0 0
+Colloid velocity communication 0 0 0 0
+Colloid force calculations 0 0 0 0
+Colloid calculations for updating 0 0 0 0
+Colloid outputting 0 0 0 0
+Extraction writing 0.000932 0.000932 0.0284 0.0476
+Build type: Release
+Optimisation level: -O3
+Use SSE3: ON
+Built at: 
+Reading group size: 1
+Lattice: D3Q19
+Kernel: LBGK
+Wall boundary condition: BFL
+Iolet boundary condition: 
+Wall/iolet boundary condition: 
+Communications options:
+Point to point implementation: Coalesce
+All to all implementation: Separated
+Gathers implementation: Separated
+Separated concerns: OFF

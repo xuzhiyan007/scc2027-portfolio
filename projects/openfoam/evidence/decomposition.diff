@@ -1,0 +1,18 @@
+--- /opt/OpenFOAM-experiments/runs/motorBike-20261027/prepared/system/decomposeParDict.6	2024-12-21 01:00:20.000000000 +0800
++++ /opt/OpenFOAM-experiments/runs/motorBike-20261027/prepared/system/decomposeParDict.4	2026-10-27 19:05:55.129369457 +0800
+@@ -14,13 +14,13 @@
+ }
+ // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+ 
+-numberOfSubdomains 6;
++numberOfSubdomains 4;
+ 
+ method          hierarchical;
+ 
+ coeffs
+ {
+-    n           (3 2 1);
++    n           (2 2 1);
+ }
+ 
+ 

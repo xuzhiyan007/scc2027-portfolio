@@ -1,0 +1,206 @@
+[benchmark-host:155491] MCW rank 1 bound to socket 0[core 1[hwt 0-1]]: [../BB/../..]
+[benchmark-host:155491] MCW rank 2 bound to socket 0[core 2[hwt 0-1]]: [../../BB/..]
+[benchmark-host:155491] MCW rank 3 bound to socket 0[core 3[hwt 0-1]]: [../../../BB]
+[benchmark-host:155491] MCW rank 0 bound to socket 0[core 0[hwt 0-1]]: [BB/../../..]
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _8dbc61e11c-20241220 OPENFOAM=2412 version=v2412
+Arch   : "LSB;label=32;scalar=64"
+Exec   : checkMesh -parallel -decomposeParDict system/decomposeParDict.4 -writeFields (nonOrthoAngle) -constant
+Date   : Oct 27 2026
+Time   : 19:06:41
+Host   : benchmark-host
+PID    : 155791
+I/O    : uncollated
+Case   : /opt/OpenFOAM-experiments/runs/motorBike-20261027/prepared
+nProcs : 4
+Hosts  :
+(
+    (benchmark-host 4)
+)
+Pstream initialized with:
+    floatTransfer      : false
+    maxCommsSize       : 0
+    nProcsSimpleSum    : 0
+    nonBlockingExchange: 0 (tuning: 0)
+    exchange algorithm : 0
+    commsType          : nonBlocking
+    polling iterations : 0
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = constant
+
+Check mesh...
+    Writing mesh quality as fields (nonOrthoAngle)
+
+Time = constant
+
+Mesh stats 
+    points:           423937
+    faces:            1124533
+    internal faces:   1042052
+    cells:            353734
+    faces per cell:   6.1249
+    boundary patches: 72 (74 75)
+    point zones:      1
+    face zones:       0
+    cell zones:       1
+
+Overall number of cells of each type:
+    hexahedra:     308331
+    prisms:        7409
+    wedges:        984
+    pyramids:      6
+    tet wedges:    1782
+    tetrahedra:    60
+    polyhedra:     35162
+    Breakdown of polyhedra by number of faces:
+        faces   number of cells
+            4   3980
+            5   6516
+            6   5468
+            7   3035
+            8   1300
+            9   10550
+           10   13
+           11   4
+           12   2376
+           13   3
+           14   3
+           15   1633
+           17   1
+           18   270
+           21   10
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points  Surface topology
+            frontAndBack      360      440  ok (non-closed singly connected)
+                   inlet       72      100  ok (non-closed singly connected)
+                  outlet       72      100  ok (non-closed singly connected)
+               lowerWall     5349     5936  ok (non-closed singly connected)
+               upperWall      160      220  ok (non-closed singly connected)
+    motorBike_frt-fairing:001%1     5342     9961  multiply connected (shared edge)
+    motorBike_windshield:002%2       51       95  ok (non-closed singly connected)
+    motorBike_rr-wh-rim:005%5      111      209  ok (non-closed singly connected)
+    motorBike_rr-wh-rim:010%10      354      672  ok (non-closed singly connected)
+    motorBike_fr-wh-rim:011%11      498      819  ok (non-closed singly connected)
+    motorBike_fr-wh-brake-disk:012%12       47       92  ok (non-closed singly connected)
+    motorBike_frame:016-shadow%13      109      236  ok (non-closed singly connected)
+    motorBike_rear-susp:014%14      816     1572  ok (non-closed singly connected)
+    motorBike_rear-susp:014-shadow%15      454     1220  ok (non-closed singly connected)
+    motorBike_frame:016%16       68      183  ok (non-closed singly connected)
+    motorBike_rr-wh-rim:005-shadow%17       77      185  ok (non-closed singly connected)
+    motorBike_rr-wh-chain-hub:022%22      129      209  ok (non-closed singly connected)
+    motorBike_rearseat%24      421      541  ok (non-closed singly connected)
+    motorBike_frt-fairing%25      619      882  ok (non-closed singly connected)
+    motorBike_windshield%26      372      823  ok (non-closed singly connected)
+    motorBike_headlights%27      156      256  ok (non-closed singly connected)
+    motorBike_driversseat%28      350      553  ok (non-closed singly connected)
+    motorBike_rear-body%29     2056     2640  ok (non-closed singly connected)
+    motorBike_fuel-tank%30      876     1243  ok (non-closed singly connected)
+    motorBike_exhaust%31     2341     3102  ok (non-closed singly connected)
+    motorBike_rr-wh-rim%32     1376     1902  ok (non-closed singly connected)
+    motorBike_fr-mud-guard%33      611     1263  ok (non-closed singly connected)
+    motorBike_fr-wh-rim%34      577      994  ok (non-closed singly connected)
+    motorBike_fr-wh-brake-disk%35      419      676  ok (non-closed singly connected)
+    motorBike_fr-brake-caliper%36      158      214  ok (non-closed singly connected)
+    motorBike_fr-wh-tyre%37     1107     1657  ok (non-closed singly connected)
+      motorBike_hbars%38      527      685  ok (non-closed singly connected)
+    motorBike_fr-forks%39     1096     1474  ok (non-closed singly connected)
+      motorBike_chain%40      456      586  ok (non-closed singly connected)
+    motorBike_rr-wh-tyre%41     1845     2559  ok (non-closed singly connected)
+    motorBike_square-dial%42        6       12  ok (non-closed singly connected)
+    motorBike_round-dial%43       15       29  ok (non-closed singly connected)
+    motorBike_dial-holder%44       88      145  ok (non-closed singly connected)
+    motorBike_rear-susp%45     1729     2234  multiply connected (shared edge)
+    motorBike_rear-brake-lights%46       53       96  ok (non-closed singly connected)
+    motorBike_rear-light-bracket%47      158      218  ok (non-closed singly connected)
+      motorBike_frame%48     2010     2549  ok (non-closed singly connected)
+    motorBike_rear-mud-guard%49      639     1247  ok (non-closed singly connected)
+    motorBike_rear-susp-spring-damp%50       91      221  ok (non-closed singly connected)
+    motorBike_fairing-inner-plate%51      438      581  ok (non-closed singly connected)
+    motorBike_clutch-housing%52      934     1118  ok (non-closed singly connected)
+    motorBike_radiator%53       47       81  multiply connected (shared edge)
+    motorBike_water-pipe%54       99      114  multiply connected (shared edge)
+    motorBike_water-pump%55       71       96  ok (non-closed singly connected)
+     motorBike_engine%56     2295     2657  ok (non-closed singly connected)
+    motorBike_rear-shock-link%57       28       63  ok (non-closed singly connected)
+    motorBike_rear-brake-fluid-pot-bracket%58       42       86  ok (non-closed singly connected)
+    motorBike_rear-brake-fluid-pot%59       54       64  ok (non-closed singly connected)
+    motorBike_footpeg%60       90      125  ok (non-closed singly connected)
+    motorBike_rr-wh-chain-hub%61      133      249  ok (non-closed singly connected)
+    motorBike_rear-brake-caliper%62      145      174  ok (non-closed singly connected)
+    motorBike_rider-helmet%65      763     1063  ok (non-closed singly connected)
+    motorBike_rider-visor%66      165      275  ok (non-closed singly connected)
+    motorBike_rider-boots%67     1008     1405  ok (non-closed singly connected)
+    motorBike_rider-gloves%68      308      397  ok (non-closed singly connected)
+    motorBike_rider-body%69     4585     5934  ok (non-closed singly connected)
+    motorBike_frame:0%70       37       61  ok (non-closed singly connected)
+    motorBike_frt-fairing:001-shadow%74     3242     8339  multiply connected (shared edge)
+    motorBike_windshield-shadow%75      242      654  ok (non-closed singly connected)
+    motorBike_fr-mud-guard-shadow%81      375     1006  ok (non-closed singly connected)
+    motorBike_fr-wh-brake-disk-shadow%83      214      509  ok (non-closed singly connected)
+    motorBike_rear-mud-guard-shadow%84      436     1114  ok (non-closed singly connected)
+    motorBike_rear-susp-spring-damp-shadow%85       55      172  ok (non-closed singly connected)
+    motorBike_radiator-shadow%86       24       63  multiply connected (shared edge)
+    motorBike_rear-shock-link-shadow%87        7       24  ok (non-closed singly connected)
+    motorBike_rear-brake-fluid-pot-bracket-shadow%88       26       74  ok (non-closed singly connected)
+    motorBike_rr-wh-chain-hub-shadow%89       55      165  ok (non-closed singly connected)
+                    ".*"    50139    59037  multiply connected (shared edge)
+
+Detected 9 bad edges (possibly relevant for finite-area)
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+  <<Writing 12 conflicting points to set nonManifoldPoints
+
+Checking basic cellZone addressing...
+                CellZone        Cells       Points       VolumeBoundingBox
+                  inner       253140       313053      13.7074 (-1.00397 -0.502558 0) (6 0.502728 2.01171)
+
+Checking basic pointZone addressing...
+               PointZone  PointsBoundingBox
+            frozenPoints       0(1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+
+Checking geometry...
+    Overall domain bounding box (-5 -4 0) (15 4 8)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (7.08085e-17 -3.84267e-16 -1.25878e-16) OK.
+    Max cell openness = 9.13039e-16 OK.
+    Max aspect ratio = 41.1063 OK.
+    Minimum face area = 7.43512e-07. Maximum face area = 1.01336.  Face area magnitudes OK.
+    Min volume = 8.54758e-09. Max volume = 1.00373.  Total volume = 1279.67.  Cell volumes OK.
+    Mesh non-orthogonality Max: 64.9967 average: 9.90558
+    Non-orthogonality check OK.
+    Face pyramids OK.
+ ***Max skewness = 7.65097, 13 highly skew faces detected which may impair the quality of the results
+  <<Writing 13 skew faces to set skewFaces
+    Coupled point location match (average 0) OK.
+
+Failed 1 mesh checks.
+
+Writing fields with mesh quality parameters
+    Writing non-orthogonality (angle) to nonOrthoAngle
+
+End
+
+Finalising parallel run

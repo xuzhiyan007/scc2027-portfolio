@@ -1,0 +1,62 @@
+Configured by file input-monitoring-on.xml with a 105337 site geometry.
+There were 2400 blocks, each with 512 sites (fluid and solid).
+Recorded 0 images.
+Ran with 4 threads.
+Ran for 10000 steps of an intended 10000.
+With 0.000200 seconds per time step.
+Sub-domains info:
+rank: 0, fluid sites: 0
+rank: 1, fluid sites: 33406
+rank: 2, fluid sites: 38311
+rank: 3, fluid sites: 33620
+Timing data:
+Name Local Min Mean Max
+Total 32.6 32.6 32.6 32.6
+Seed Decomposition 7.3e-08 7.3e-08 0.000265 0.000401
+Domain Decomposition 3.56e-06 3.56e-06 0.00367 0.00491
+File Read 0.00356 0.00356 0.0745 0.0999
+Re Read 0 0 0 0
+Unzip 0 0 0.00601 0.00979
+Moves 0 0 0.000672 0.00103
+Parmetis 0 0 0 0
+Lattice Data initialisation 0.142 0.142 0.166 0.174
+Lattice Boltzmann 0.00817 0.00817 20 27.5
+LB calc only 0.00405 0.00405 19.8 27.3
+Monitoring 0.00166 0.00166 2.03 2.91
+MPI Send 0.0124 0.0124 0.0287 0.0361
+MPI Wait 32 1.66 10.1 32
+Simulation total 32.4 32.4 32.4 32.5
+Reading communications 0 0 0.0398 0.0619
+Parsing 0 0 0.0301 0.0478
+Read IO 0 0 0.000228 0.000911
+Read Blocks prelim 0 0 0.000205 0.000335
+Read blocks all 0 0 0.0704 0.0956
+Move Forcing Counts 0 0 0 0
+Move Forcing Data 0 0 0 0
+Block Requirements 0 0 0 0
+Move Counts Sending 0 0 0 0
+Move Data Sending 0 0 0 0
+Populating moves list for decomposition optimisation 0 0 0 0
+Initial geometry reading 0 0 0 0
+Colloid initialisation 0 0 0 0
+Colloid position communication 0 0 0 0
+Colloid velocity communication 0 0 0 0
+Colloid force calculations 0 0 0 0
+Colloid calculations for updating 0 0 0 0
+Colloid outputting 0 0 0 0
+Extraction writing 0.00287 0.00287 0.0438 0.0711
+Build type: Release
+Optimisation level: -O3
+Use SSE3: OFF
+Built at: 
+Reading group size: 1
+Lattice: D3Q19
+Kernel: LBGK
+Wall boundary condition: BFL
+Iolet boundary condition: 
+Wall/iolet boundary condition: 
+Communications options:
+Point to point implementation: Coalesce
+All to all implementation: Separated
+Gathers implementation: Separated
+Separated concerns: OFF

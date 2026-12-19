@@ -1,0 +1,59 @@
+Configured by file input.xml with a 105337 site geometry.
+There were 2400 blocks, each with 512 sites (fluid and solid).
+Recorded 0 images.
+Ran with 1 threads.
+Ran for 10000 steps of an intended 10000.
+With 0.000200 seconds per time step.
+Sub-domains info:
+rank: 0, fluid sites: 105337
+Timing data:
+Name Local Min Mean Max
+Total 82.4 82.4 82.4 82.4
+Seed Decomposition 0.000227 0.000227 0.000227 0.000227
+Domain Decomposition 0.0103 0.0103 0.0103 0.0103
+File Read 0.0746 0.0746 0.0746 0.0746
+Re Read 0 0 0 0
+Unzip 0.0182 0.0182 0.0182 0.0182
+Moves 0.00237 0.00237 0.00237 0.00237
+Parmetis 0 0 0 0
+Lattice Data initialisation 0.223 0.223 0.223 0.223
+Lattice Boltzmann 69.4 69.4 69.4 69.4
+LB calc only 69.4 69.4 69.4 69.4
+Monitoring 12.5 12.5 12.5 12.5
+MPI Send 0.00608 0.00608 0.00608 0.00608
+MPI Wait 0.0185 0.0185 0.0185 0.0185
+Simulation total 82.1 82.1 82.1 82.1
+Reading communications 4.38e-05 4.38e-05 4.38e-05 4.38e-05
+Parsing 0.0713 0.0713 0.0713 0.0713
+Read IO 0.000576 0.000576 0.000576 0.000576
+Read Blocks prelim 0.000373 0.000373 0.000373 0.000373
+Read blocks all 0.0723 0.0723 0.0723 0.0723
+Move Forcing Counts 0 0 0 0
+Move Forcing Data 0 0 0 0
+Block Requirements 0 0 0 0
+Move Counts Sending 0 0 0 0
+Move Data Sending 0 0 0 0
+Populating moves list for decomposition optimisation 0 0 0 0
+Initial geometry reading 0 0 0 0
+Colloid initialisation 0 0 0 0
+Colloid position communication 0 0 0 0
+Colloid velocity communication 0 0 0 0
+Colloid force calculations 0 0 0 0
+Colloid calculations for updating 0 0 0 0
+Colloid outputting 0 0 0 0
+Extraction writing 0.161 0.161 0.161 0.161
+Build type: Release
+Optimisation level: -O3
+Use SSE3: ON
+Built at: 
+Reading group size: 1
+Lattice: D3Q19
+Kernel: LBGK
+Wall boundary condition: BFL
+Iolet boundary condition: 
+Wall/iolet boundary condition: 
+Communications options:
+Point to point implementation: Coalesce
+All to all implementation: Separated
+Gathers implementation: Separated
+Separated concerns: OFF

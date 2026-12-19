@@ -1,0 +1,62 @@
+Configured by file input-monitoring-on.xml with a 105337 site geometry.
+There were 2400 blocks, each with 512 sites (fluid and solid).
+Recorded 0 images.
+Ran with 4 threads.
+Ran for 10000 steps of an intended 10000.
+With 0.000200 seconds per time step.
+Sub-domains info:
+rank: 0, fluid sites: 0
+rank: 1, fluid sites: 33406
+rank: 2, fluid sites: 38311
+rank: 3, fluid sites: 33620
+Timing data:
+Name Local Min Mean Max
+Total 26.8 26.8 26.8 26.8
+Seed Decomposition 3.1e-08 3.1e-08 0.000197 0.000298
+Domain Decomposition 1.35e-06 1.35e-06 0.00305 0.00408
+File Read 0.0021 0.0021 0.0552 0.0741
+Re Read 0 0 0 0
+Unzip 0 0 0.00575 0.00888
+Moves 0 0 0.000693 0.00107
+Parmetis 0 0 0 0
+Lattice Data initialisation 0.108 0.108 0.124 0.129
+Lattice Boltzmann 0.00483 0.00483 17.4 24.2
+LB calc only 0.002 0.002 17.3 24
+Monitoring 0.000399 0.000399 1.42 2.06
+MPI Send 0.00359 0.00359 0.0138 0.0182
+MPI Wait 26.3 0.202 7.6 26.3
+Simulation total 26.6 26.6 26.6 26.6
+Reading communications 0 0 0.03 0.0443
+Parsing 0 0 0.0224 0.0341
+Read IO 0 0 0.00014 0.000559
+Read Blocks prelim 0 0 0.00016 0.000263
+Read blocks all 0 0 0.0528 0.0716
+Move Forcing Counts 0 0 0 0
+Move Forcing Data 0 0 0 0
+Block Requirements 0 0 0 0
+Move Counts Sending 0 0 0 0
+Move Data Sending 0 0 0 0
+Populating moves list for decomposition optimisation 0 0 0 0
+Initial geometry reading 0 0 0 0
+Colloid initialisation 0 0 0 0
+Colloid position communication 0 0 0 0
+Colloid velocity communication 0 0 0 0
+Colloid force calculations 0 0 0 0
+Colloid calculations for updating 0 0 0 0
+Colloid outputting 0 0 0 0
+Extraction writing 0.00272 0.00272 0.029 0.0479
+Build type: Release
+Optimisation level: -O3
+Use SSE3: ON
+Built at: 
+Reading group size: 1
+Lattice: D3Q19
+Kernel: LBGK
+Wall boundary condition: BFL
+Iolet boundary condition: 
+Wall/iolet boundary condition: 
+Communications options:
+Point to point implementation: Coalesce
+All to all implementation: Separated
+Gathers implementation: Separated
+Separated concerns: OFF

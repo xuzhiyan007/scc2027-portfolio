@@ -1,0 +1,236 @@
+[
+  {
+    "case": "control-before",
+    "result_file": "HPCG-Benchmark_3.1_2026-11-01_10-25-42.txt",
+    "valid": true,
+    "checks": {
+      "Spectral Convergence Tests::Result": "PASSED",
+      "Departure from Symmetry |x'Ay-y'Ax|/(2*||x||*||A||*||y||)/epsilon::Result": "PASSED",
+      "Iteration Count Information::Result": "PASSED",
+      "Reproducibility Information::Result": "PASSED"
+    },
+    "mpi": 8,
+    "omp": 1,
+    "application_thread_budget": 8,
+    "global_shape": [
+      192,
+      192,
+      192
+    ],
+    "equations": 7077888,
+    "nonzeros": 189119224,
+    "iterations": 1850,
+    "iterations_per_set": 50,
+    "reference_iterations_per_set": 50,
+    "scaled_residual_mean": 0.000107316,
+    "score_gflops": 7.72396,
+    "timed_seconds": 620.703,
+    "seconds_per_iteration": 0.33551513513513515,
+    "timings_seconds": {
+      "DDOT": 28.0305,
+      "WAXPBY": 13.0771,
+      "SpMV": 74.6909,
+      "MG": 504.833,
+      "Total": 620.703
+    },
+    "milliseconds_per_iteration": {
+      "DDOT": 15.151621621621622,
+      "WAXPBY": 7.068702702702703,
+      "SpMV": 40.373459459459454,
+      "MG": 272.8827027027027,
+      "Total": 335.51513513513515
+    },
+    "raw_flops": {
+      "DDOT": 79088300000.0,
+      "WAXPBY": 79088300000.0,
+      "SpMV": 713736000000.0,
+      "MG": 3987000000000.0
+    },
+    "modeled_bytes": {
+      "DDOT": 632706608792.0,
+      "WAXPBY": 949059846144.0,
+      "SpMV": 4496111302752.0,
+      "MG": 30775461998400
+    },
+    "modeled_intensity": {
+      "DDOT": 0.1249999587502333,
+      "WAXPBY": 0.08333331172036543,
+      "SpMV": 0.15874518043250693,
+      "MG": 0.12955126393252137
+    },
+    "kernel_gflops": {
+      "DDOT": 2.8215087137225523,
+      "WAXPBY": 6.047846999717063,
+      "SpMV": 9.555862896283214,
+      "MG": 7.897661206775309
+    },
+    "raw_total_gflops": 7.828075585263806,
+    "modeled_bandwidth_gbs": 59.373548631290646,
+    "reported_data_memory_gb_model": 5.06338,
+    "allreduce_mean_seconds": 21.5512,
+    "guest_swap_intervals": 0,
+    "guest_swap_peak_kib": 0,
+    "variant": "continuous-control",
+    "started_at": "2026-11-01T10:14:38.600102+08:00",
+    "finished_at": "2026-11-01T10:25:43.180359+08:00",
+    "wall_seconds": 664.5802579680001,
+    "binary_sha256": "51f1f9abd4e4029aa3a1a0d28de5834b848a961ab81004cb404eb4152654e732",
+    "requested_seconds": 600
+  },
+  {
+    "case": "compact-csr",
+    "result_file": "HPCG-Benchmark_3.1_2026-11-01_10-36-17.txt",
+    "valid": true,
+    "checks": {
+      "Spectral Convergence Tests::Result": "PASSED",
+      "Departure from Symmetry |x'Ay-y'Ax|/(2*||x||*||A||*||y||)/epsilon::Result": "PASSED",
+      "Iteration Count Information::Result": "PASSED",
+      "Reproducibility Information::Result": "PASSED"
+    },
+    "mpi": 8,
+    "omp": 1,
+    "application_thread_budget": 8,
+    "global_shape": [
+      192,
+      192,
+      192
+    ],
+    "equations": 7077888,
+    "nonzeros": 189119224,
+    "iterations": 1900,
+    "iterations_per_set": 50,
+    "reference_iterations_per_set": 50,
+    "scaled_residual_mean": 0.000107316,
+    "score_gflops": 8.73177,
+    "timed_seconds": 561.504,
+    "seconds_per_iteration": 0.2955284210526316,
+    "timings_seconds": {
+      "DDOT": 25.7401,
+      "WAXPBY": 13.1555,
+      "SpMV": 69.6084,
+      "MG": 452.931,
+      "Total": 561.504
+    },
+    "milliseconds_per_iteration": {
+      "DDOT": 13.54742105263158,
+      "WAXPBY": 6.923947368421053,
+      "SpMV": 36.636,
+      "MG": 238.38473684210527,
+      "Total": 295.5284210526316
+    },
+    "raw_flops": {
+      "DDOT": 81225800000.0,
+      "WAXPBY": 81225800000.0,
+      "SpMV": 733026000000.0,
+      "MG": 4094750000000.0
+    },
+    "modeled_bytes": {
+      "DDOT": 649806787408.0,
+      "WAXPBY": 974710112256.0,
+      "SpMV": 4617627824448.0,
+      "MG": 31607231241600
+    },
+    "modeled_intensity": {
+      "DDOT": 0.12499992547630936,
+      "WAXPBY": 0.08333328953774789,
+      "SpMV": 0.15874514531444017,
+      "MG": 0.12955105016002402
+    },
+    "kernel_gflops": {
+      "DDOT": 3.1556132260558423,
+      "WAXPBY": 6.1742845197826,
+      "SpMV": 10.530711810643544,
+      "MG": 9.040560261938353
+    },
+    "raw_total_gflops": 8.887256368610018,
+    "modeled_bandwidth_gbs": 67.40713506174845,
+    "reported_data_memory_gb_model": 5.12808,
+    "allreduce_mean_seconds": 19.2257,
+    "guest_swap_intervals": 0,
+    "guest_swap_peak_kib": 0,
+    "variant": "compact-csr",
+    "started_at": "2026-11-01T10:26:13.205096+08:00",
+    "finished_at": "2026-11-01T10:36:19.777556+08:00",
+    "wall_seconds": 606.5724621069999,
+    "binary_sha256": "942304dfaeb9558576f08ee85507e75ffbd66e0d7a0e43c3a1a45c11319a19c3",
+    "requested_seconds": 600
+  },
+  {
+    "case": "control-after",
+    "result_file": "HPCG-Benchmark_3.1_2026-11-01_10-47-25.txt",
+    "valid": true,
+    "checks": {
+      "Spectral Convergence Tests::Result": "PASSED",
+      "Departure from Symmetry |x'Ay-y'Ax|/(2*||x||*||A||*||y||)/epsilon::Result": "PASSED",
+      "Iteration Count Information::Result": "PASSED",
+      "Reproducibility Information::Result": "PASSED"
+    },
+    "mpi": 8,
+    "omp": 1,
+    "application_thread_budget": 8,
+    "global_shape": [
+      192,
+      192,
+      192
+    ],
+    "equations": 7077888,
+    "nonzeros": 189119224,
+    "iterations": 1900,
+    "iterations_per_set": 50,
+    "reference_iterations_per_set": 50,
+    "scaled_residual_mean": 0.000107316,
+    "score_gflops": 8.32523,
+    "timed_seconds": 592.125,
+    "seconds_per_iteration": 0.31164473684210525,
+    "timings_seconds": {
+      "DDOT": 22.2093,
+      "WAXPBY": 13.0696,
+      "SpMV": 73.2227,
+      "MG": 483.551,
+      "Total": 592.125
+    },
+    "milliseconds_per_iteration": {
+      "DDOT": 11.689105263157895,
+      "WAXPBY": 6.878736842105263,
+      "SpMV": 38.53826315789473,
+      "MG": 254.50052631578947,
+      "Total": 311.64473684210526
+    },
+    "raw_flops": {
+      "DDOT": 81225800000.0,
+      "WAXPBY": 81225800000.0,
+      "SpMV": 733026000000.0,
+      "MG": 4094750000000.0
+    },
+    "modeled_bytes": {
+      "DDOT": 649806787408.0,
+      "WAXPBY": 974710112256.0,
+      "SpMV": 4617627824448.0,
+      "MG": 31607231241600
+    },
+    "modeled_intensity": {
+      "DDOT": 0.12499992547630936,
+      "WAXPBY": 0.08333328953774789,
+      "SpMV": 0.15874514531444017,
+      "MG": 0.12955105016002402
+    },
+    "kernel_gflops": {
+      "DDOT": 3.6572877128049965,
+      "WAXPBY": 6.214865030299321,
+      "SpMV": 10.010911916659722,
+      "MG": 8.468082994348062
+    },
+    "raw_total_gflops": 8.427663077897403,
+    "modeled_bandwidth_gbs": 63.92125981120878,
+    "reported_data_memory_gb_model": 5.06338,
+    "allreduce_mean_seconds": 16.1324,
+    "guest_swap_intervals": 0,
+    "guest_swap_peak_kib": 0,
+    "variant": "continuous-control",
+    "started_at": "2026-11-01T10:36:49.808520+08:00",
+    "finished_at": "2026-11-01T10:47:26.393378+08:00",
+    "wall_seconds": 636.5849039539999,
+    "binary_sha256": "51f1f9abd4e4029aa3a1a0d28de5834b848a961ab81004cb404eb4152654e732",
+    "requested_seconds": 600
+  }
+]

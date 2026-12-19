@@ -1,0 +1,62 @@
+Configured by file input-monitoring-on.xml with a 105337 site geometry.
+There were 2400 blocks, each with 512 sites (fluid and solid).
+Recorded 0 images.
+Ran with 4 threads.
+Ran for 10000 steps of an intended 10000.
+With 0.000200 seconds per time step.
+Sub-domains info:
+rank: 0, fluid sites: 0
+rank: 1, fluid sites: 33406
+rank: 2, fluid sites: 38311
+rank: 3, fluid sites: 33620
+Timing data:
+Name Local Min Mean Max
+Total 43.3 43.3 43.3 43.3
+Seed Decomposition 4.3e-08 4.3e-08 0.000254 0.00039
+Domain Decomposition 3.96e-06 3.96e-06 0.00362 0.00485
+File Read 0.00303 0.00303 0.0733 0.0984
+Re Read 0 0 0 0
+Unzip 0 0 0.00597 0.00925
+Moves 0 0 0.000699 0.00107
+Parmetis 0 0 0 0
+Lattice Data initialisation 0.139 0.139 0.162 0.17
+Lattice Boltzmann 0.00696 0.00696 28.1 38.8
+LB calc only 0.00327 0.00327 27.9 38.6
+Monitoring 0.00167 0.00167 1.93 2.76
+MPI Send 0.0102 0.0102 0.0268 0.0338
+MPI Wait 42.6 1.15 12.8 42.6
+Simulation total 43.1 43.1 43.1 43.1
+Reading communications 0 0 0.0398 0.0589
+Parsing 0 0 0.0297 0.0455
+Read IO 0 0 0.00019 0.00076
+Read Blocks prelim 0 0 0.000172 0.000285
+Read blocks all 0 0 0.0699 0.0948
+Move Forcing Counts 0 0 0 0
+Move Forcing Data 0 0 0 0
+Block Requirements 0 0 0 0
+Move Counts Sending 0 0 0 0
+Move Data Sending 0 0 0 0
+Populating moves list for decomposition optimisation 0 0 0 0
+Initial geometry reading 0 0 0 0
+Colloid initialisation 0 0 0 0
+Colloid position communication 0 0 0 0
+Colloid velocity communication 0 0 0 0
+Colloid force calculations 0 0 0 0
+Colloid calculations for updating 0 0 0 0
+Colloid outputting 0 0 0 0
+Extraction writing 0.00238 0.00238 0.0378 0.0621
+Build type: Release
+Optimisation level: -O3
+Use SSE3: OFF
+Built at: 
+Reading group size: 1
+Lattice: D3Q19
+Kernel: LBGK
+Wall boundary condition: BFL
+Iolet boundary condition: 
+Wall/iolet boundary condition: 
+Communications options:
+Point to point implementation: Coalesce
+All to all implementation: Separated
+Gathers implementation: Separated
+Separated concerns: OFF

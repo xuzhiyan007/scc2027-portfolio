@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.txt text eol=lf
+*.mpiP text eol=lf
+*.png binary
+# Preserve whitespace emitted by the original benchmark tools.
+projects/**/evidence/** whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+*.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+projects/hpcg/code/LICENSE-upstream.txt whitespace=-blank-at-eof

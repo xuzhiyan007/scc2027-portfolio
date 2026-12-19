@@ -1,0 +1,102 @@
+{
+  "label": "profile-1",
+  "iterations": 500,
+  "last_time": 500.0,
+  "external_elapsed_seconds": 111.39478494200011,
+  "execution_clock": [
+    "110.28",
+    "110"
+  ],
+  "mpi_functions": [
+    {
+      "function": "MPI_Waitall",
+      "count": 662774,
+      "mpi_time_seconds": 34.405935,
+      "mpi_percent": 80.13
+    },
+    {
+      "function": "MPI_Bcast",
+      "count": 14680,
+      "mpi_time_seconds": 3.2155839999999998,
+      "mpi_percent": 7.49
+    },
+    {
+      "function": "MPI_Allreduce",
+      "count": 369660,
+      "mpi_time_seconds": 2.7916999999999996,
+      "mpi_percent": 6.5
+    },
+    {
+      "function": "MPI_Send",
+      "count": 17965,
+      "mpi_time_seconds": 1.171274,
+      "mpi_percent": 2.73
+    },
+    {
+      "function": "MPI_Isend",
+      "count": 1655048,
+      "mpi_time_seconds": 0.459575,
+      "mpi_percent": 1.07
+    },
+    {
+      "function": "MPI_Irecv",
+      "count": 1655048,
+      "mpi_time_seconds": 0.40510199999999996,
+      "mpi_percent": 0.94
+    },
+    {
+      "function": "MPI_Allgather",
+      "count": 880,
+      "mpi_time_seconds": 0.23990799999999998,
+      "mpi_percent": 0.56
+    },
+    {
+      "function": "MPI_Probe",
+      "count": 1042,
+      "mpi_time_seconds": 0.099435,
+      "mpi_percent": 0.23
+    },
+    {
+      "function": "MPI_Recv",
+      "count": 17965,
+      "mpi_time_seconds": 0.084518,
+      "mpi_percent": 0.2
+    },
+    {
+      "function": "MPI_Waitsome",
+      "count": 2839,
+      "mpi_time_seconds": 0.029145,
+      "mpi_percent": 0.07
+    },
+    {
+      "function": "MPI_Alltoall",
+      "count": 52,
+      "mpi_time_seconds": 0.015915,
+      "mpi_percent": 0.04
+    },
+    {
+      "function": "MPI_Gather",
+      "count": 14932,
+      "mpi_time_seconds": 0.012726000000000001,
+      "mpi_percent": 0.03
+    },
+    {
+      "function": "MPI_Wait",
+      "count": 175,
+      "mpi_time_seconds": 0.004261999999999999,
+      "mpi_percent": 0.01
+    },
+    {
+      "function": "MPI_Buffer_detach",
+      "count": 4,
+      "mpi_time_seconds": 3.1e-05,
+      "mpi_percent": 0.0
+    },
+    {
+      "function": "MPI_Buffer_attach",
+      "count": 4,
+      "mpi_time_seconds": 2.7e-05,
+      "mpi_percent": 0.0
+    }
+  ]
+}

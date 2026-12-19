@@ -1,0 +1,62 @@
+Configured by file input-monitoring-off.xml with a 105337 site geometry.
+There were 2400 blocks, each with 512 sites (fluid and solid).
+Recorded 0 images.
+Ran with 4 threads.
+Ran for 10000 steps of an intended 10000.
+With 0.000200 seconds per time step.
+Sub-domains info:
+rank: 0, fluid sites: 0
+rank: 1, fluid sites: 33406
+rank: 2, fluid sites: 38311
+rank: 3, fluid sites: 33620
+Timing data:
+Name Local Min Mean Max
+Total 23.7 23.7 23.7 23.7
+Seed Decomposition 4.3e-08 4.3e-08 0.000201 0.000294
+Domain Decomposition 1.53e-06 1.53e-06 0.00335 0.00449
+File Read 0.00221 0.00221 0.0553 0.0743
+Re Read 0 0 0 0
+Unzip 0 0 0.00573 0.00884
+Moves 0 0 0.0008 0.00152
+Parmetis 0 0 0 0
+Lattice Data initialisation 0.108 0.108 0.124 0.13
+Lattice Boltzmann 0.00487 0.00487 15.7 21.4
+LB calc only 0.002 0.002 15.6 21.3
+Monitoring 0.000159 0.000159 1.17 1.69
+MPI Send 0.00268 0.00268 0.0122 0.016
+MPI Wait 23.3 0.228 6.48 23.3
+Simulation total 23.5 23.5 23.5 23.5
+Reading communications 0 0 0.0301 0.0443
+Parsing 0 0 0.0224 0.0344
+Read IO 0 0 0.000141 0.000563
+Read Blocks prelim 0 0 0.000146 0.00024
+Read blocks all 0 0 0.0528 0.0717
+Move Forcing Counts 0 0 0 0
+Move Forcing Data 0 0 0 0
+Block Requirements 0 0 0 0
+Move Counts Sending 0 0 0 0
+Move Data Sending 0 0 0 0
+Populating moves list for decomposition optimisation 0 0 0 0
+Initial geometry reading 0 0 0 0
+Colloid initialisation 0 0 0 0
+Colloid position communication 0 0 0 0
+Colloid velocity communication 0 0 0 0
+Colloid force calculations 0 0 0 0
+Colloid calculations for updating 0 0 0 0
+Colloid outputting 0 0 0 0
+Extraction writing 0.000888 0.000888 0.0281 0.0472
+Build type: Release
+Optimisation level: -O3
+Use SSE3: ON
+Built at: 
+Reading group size: 1
+Lattice: D3Q19
+Kernel: LBGK
+Wall boundary condition: BFL
+Iolet boundary condition: 
+Wall/iolet boundary condition: 
+Communications options:
+Point to point implementation: Coalesce
+All to all implementation: Separated
+Gathers implementation: Separated
+Separated concerns: OFF

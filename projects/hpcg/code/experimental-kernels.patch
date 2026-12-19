@@ -1,0 +1,646 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -19,7 +19,7 @@
+ option(HPCG_ENABLE_LONG_LONG "Enable use of 'long long' type for global indices" ON)
+ option(HPCG_ENABLE_OPENMP "Enable OpenMP support" OFF)
+ 
+-add_executable( xhpcg src/main.cpp src/CG.cpp src/CG_ref.cpp src/TestCG.cpp
++add_executable( xhpcg src/Opt16Kernels.cpp src/main.cpp src/CG.cpp src/CG_ref.cpp src/TestCG.cpp
+     src/ComputeResidual.cpp src/ExchangeHalo.cpp src/GenerateGeometry.cpp
+     src/GenerateProblem.cpp src/GenerateProblem_ref.cpp src/CheckProblem.cpp
+     src/OptimizeProblem.cpp src/ReadHpcgDat.cpp src/ReportResults.cpp
+@@ -69,3 +69,17 @@
+ else ()
+     target_compile_definitions(xhpcg PRIVATE HPCG_NO_OPENMP)
+ endif ()
++
++option(HPCG_OPT16_ROW_SIMD "SIMD within each sparse row; original row sweep order" OFF)
++if(HPCG_OPT16_ROW_SIMD)
++  target_compile_definitions(xhpcg PRIVATE HPCG_OPT16_ROW_SIMD)
++endif()
++option(HPCG_OPT16_GPU_SPMV "GPU offload of outer CG SpMV only" OFF)
++if(HPCG_OPT16_GPU_SPMV)
++  enable_language(CUDA)
++  find_package(CUDAToolkit REQUIRED)
++  target_sources(xhpcg PRIVATE src/Opt16Gpu.cu)
++  target_compile_definitions(xhpcg PRIVATE HPCG_OPT16_GPU_SPMV)
++  target_link_libraries(xhpcg CUDA::cudart)
++  set_target_properties(xhpcg PROPERTIES CUDA_ARCHITECTURES 89 CUDA_STANDARD 14)
++endif()
+--- a/src/ComputeDotProduct.cpp
++++ b/src/ComputeDotProduct.cpp
+@@ -1,3 +1,4 @@
++#include "Opt16Kernels.hpp"
+ 
+ //@HEADER
+ // ***************************************************
+@@ -42,6 +43,5 @@
+     double & result, double & time_allreduce, bool & isOptimized) {
+ 
+   // This line and the next two lines should be removed and your version of ComputeDotProduct should be used.
+-  isOptimized = false;
+-  return ComputeDotProduct_ref(n, x, y, result, time_allreduce);
++  return Opt16Dot(n,x,y,result,time_allreduce);
+ }
+--- a/src/ComputeMG.cpp
++++ b/src/ComputeMG.cpp
+@@ -1,3 +1,4 @@
++#include "Opt16Kernels.hpp"
+ 
+ //@HEADER
+ // ***************************************************
+@@ -33,6 +34,5 @@
+ int ComputeMG(const SparseMatrix  & A, const Vector & r, Vector & x) {
+ 
+   // This line and the next two lines should be removed and your version of ComputeSYMGS should be used.
+-  A.isMgOptimized = false;
+-  return ComputeMG_ref(A, r, x);
++  return Opt16MG(A,r,x);
+ }
+--- a/src/ComputeSPMV.cpp
++++ b/src/ComputeSPMV.cpp
+@@ -1,3 +1,4 @@
++#include "Opt16Kernels.hpp"
+ 
+ //@HEADER
+ // ***************************************************
+@@ -40,6 +41,5 @@
+ int ComputeSPMV( const SparseMatrix & A, Vector & x, Vector & y) {
+ 
+   // This line and the next two lines should be removed and your version of ComputeSPMV should be used.
+-  A.isSpmvOptimized = false;
+-  return ComputeSPMV_ref(A, x, y);
++  return Opt16OuterSpmv(A,x,y);
+ }
+--- a/src/ComputeSYMGS.cpp
++++ b/src/ComputeSYMGS.cpp
+@@ -1,3 +1,4 @@
++#include "Opt16Kernels.hpp"
+ 
+ //@HEADER
+ // ***************************************************
+@@ -50,6 +51,6 @@
+ int ComputeSYMGS( const SparseMatrix & A, const Vector & r, Vector & x) {
+ 
+   // This line and the next two lines should be removed and your version of ComputeSYMGS should be used.
+-  return ComputeSYMGS_ref(A, r, x);
++  return Opt16Symgs(A,r,x);
+ 
+ }
+--- a/src/ComputeWAXPBY.cpp
++++ b/src/ComputeWAXPBY.cpp
+@@ -1,3 +1,4 @@
++#include "Opt16Kernels.hpp"
+ 
+ //@HEADER
+ // ***************************************************
+@@ -43,6 +44,5 @@
+     const double beta, const Vector & y, Vector & w, bool & isOptimized) {
+ 
+   // This line and the next two lines should be removed and your version of ComputeWAXPBY should be used.
+-  isOptimized = false;
+-  return ComputeWAXPBY_ref(n, alpha, x, beta, y, w);
++  return Opt16Wax(n,alpha,x,beta,y,w);
+ }
+--- /dev/null
++++ b/src/Opt16Gpu.cu
+@@ -0,0 +1,48 @@
++// General CSR FP64 SpMV feasibility backend. One context per MPI process.
++#include "Opt16Gpu.hpp"
++#include <cuda_runtime.h>
++#include <cstdio>
++#include <stdexcept>
++#include <string>
++namespace {
++void check(cudaError_t code){if(code!=cudaSuccess)throw std::runtime_error(std::string("Opt16 CUDA: ")+cudaGetErrorString(code));}
++struct GPU {int n,ncol,nnz;int *ptr,*col;double *val,*diag,*x,*y;cudaStream_t stream;};
++__global__ void csr_spmv(int n,const int *ptr,const int *col,const double *val,const double *diag,const double *x,double *y){
++  int lane=threadIdx.x&31;
++  int row=(blockIdx.x*blockDim.x+threadIdx.x)>>5;
++  if(row<n){
++    double sum=0;
++    for(int j=ptr[row]+lane;j<ptr[row+1];j+=32){int c=col[j];double v=c==row?diag[row]:val[j];sum=fma(v,x[c],sum);}
++    for(int offset=16;offset;offset>>=1)sum+=__shfl_down_sync(0xffffffff,sum,offset);
++    if(lane==0)y[row]=sum;
++  }
++}
++}
++void *Opt16GpuCreate(int rows,int columns,int nnz,const int *rowptr,const int *indices,const double *values,const double *diagonal){
++  check(cudaSetDevice(0));GPU *g=new GPU;g->n=rows;g->ncol=columns;g->nnz=nnz;
++  check(cudaStreamCreateWithFlags(&g->stream,cudaStreamNonBlocking));
++  check(cudaMalloc(&g->ptr,(rows+1)*sizeof(int)));check(cudaMalloc(&g->col,nnz*sizeof(int)));
++  check(cudaMalloc(&g->val,nnz*sizeof(double)));check(cudaMalloc(&g->diag,rows*sizeof(double)));
++  check(cudaMalloc(&g->x,columns*sizeof(double)));check(cudaMalloc(&g->y,rows*sizeof(double)));
++  check(cudaMemcpy(g->ptr,rowptr,(rows+1)*sizeof(int),cudaMemcpyHostToDevice));
++  check(cudaMemcpy(g->col,indices,nnz*sizeof(int),cudaMemcpyHostToDevice));
++  check(cudaMemcpy(g->val,values,nnz*sizeof(double),cudaMemcpyHostToDevice));
++  check(cudaMemcpy(g->diag,diagonal,rows*sizeof(double),cudaMemcpyHostToDevice));
++  return g;
++}
++void Opt16GpuMultiply(void *data,const double *x,double *y){
++  GPU *g=static_cast<GPU*>(data);
++  check(cudaMemcpyAsync(g->x,x,g->ncol*sizeof(double),cudaMemcpyHostToDevice,g->stream));
++  csr_spmv<<<(g->n+3)/4,128,0,g->stream>>>(g->n,g->ptr,g->col,g->val,g->diag,g->x,g->y);
++  check(cudaGetLastError());
++  check(cudaMemcpyAsync(y,g->y,g->n*sizeof(double),cudaMemcpyDeviceToHost,g->stream));
++  check(cudaStreamSynchronize(g->stream));
++}
++void Opt16GpuDiagonal(void *data,const double *diagonal){
++  GPU *g=static_cast<GPU*>(data);check(cudaMemcpy(g->diag,diagonal,g->n*sizeof(double),cudaMemcpyHostToDevice));
++}
++long long Opt16GpuBytes(void *data){GPU *g=static_cast<GPU*>(data);return (g->n+1LL)*sizeof(int)+g->nnz*(sizeof(int)+sizeof(double))+(g->ncol+2LL*g->n)*sizeof(double);}
++void Opt16GpuDestroy(void *data){
++  if(!data)return;GPU *g=static_cast<GPU*>(data);cudaStreamSynchronize(g->stream);
++  cudaFree(g->ptr);cudaFree(g->col);cudaFree(g->val);cudaFree(g->diag);cudaFree(g->x);cudaFree(g->y);cudaStreamDestroy(g->stream);delete g;
++}
+--- /dev/null
++++ b/src/Opt16Gpu.hpp
+@@ -0,0 +1,8 @@
++#ifndef HPCG_OPT16_GPU_HPP
++#define HPCG_OPT16_GPU_HPP
++void *Opt16GpuCreate(int rows,int columns,int nnz,const int *rowptr,const int *indices,const double *values,const double *diagonal);
++void Opt16GpuDestroy(void *data);
++void Opt16GpuMultiply(void *data,const double *x,double *y);
++void Opt16GpuDiagonal(void *data,const double *diagonal);
++long long Opt16GpuBytes(void *data);
++#endif
+--- /dev/null
++++ b/src/Opt16Kernels.cpp
+@@ -0,0 +1,340 @@
++// General sparse, full FP64 implementation. No stencil/constant/symmetry compression.
++#include "Opt16Kernels.hpp"
++#include "ExchangeHalo.hpp"
++#include "ComputeRestriction_ref.hpp"
++#include "ComputeProlongation_ref.hpp"
++#include "mytimer.hpp"
++#include <immintrin.h>
++#include <mpi.h>
++#include <algorithm>
++#include <cstdlib>
++#include <fstream>
++#include <sstream>
++#include <stdexcept>
++#include <vector>
++#ifdef HPCG_OPT16_GPU_SPMV
++#include "Opt16Gpu.hpp"
++#endif
++
++namespace {
++#ifdef HPCG_OPT16_ROW_ILP
++__attribute__((optimize("no-tree-vectorize")))
++#endif
++inline double vector_row_dot(const SparseMatrix &A,int row,const double *x){
++  const double *v=A.matrixValues[row];const local_int_t *col=A.mtxIndL[row];
++  const int n=A.nonzerosInRow[row];int j=0;
++  #ifdef HPCG_OPT16_ROW_ILP
++  // Four scalar dependency chains; retain the general indexed sparse row.
++  // Volatile is deliberately avoided: keep values in registers and use FP64.
++  double s0=0.0,s1=0.0,s2=0.0,s3=0.0;
++  for(;j+3<n;j+=4){
++    s0+=v[j]*x[col[j]];s1+=v[j+1]*x[col[j+1]];
++    s2+=v[j+2]*x[col[j+2]];s3+=v[j+3]*x[col[j+3]];
++  }
++  double sum=(s0+s1)+(s2+s3);
++  for(;j<n;++j)sum+=v[j]*x[col[j]];
++  return sum;
++  #else
++  __m256d a=_mm256_setzero_pd(),b=_mm256_setzero_pd();
++  for(;j+7<n;j+=8){
++    __m128i c0=_mm_loadu_si128(reinterpret_cast<const __m128i*>(col+j));
++    __m128i c1=_mm_loadu_si128(reinterpret_cast<const __m128i*>(col+j+4));
++    a=_mm256_fmadd_pd(_mm256_loadu_pd(v+j),_mm256_i32gather_pd(x,c0,8),a);
++    b=_mm256_fmadd_pd(_mm256_loadu_pd(v+j+4),_mm256_i32gather_pd(x,c1,8),b);
++  }
++  a=_mm256_add_pd(a,b);
++  __m128d halves=_mm_add_pd(_mm256_castpd256_pd128(a),_mm256_extractf128_pd(a,1));
++  double sum=_mm_cvtsd_f64(_mm_add_sd(halves,_mm_unpackhi_pd(halves,halves)));
++  for(;j<n;++j)sum+=v[j]*x[col[j]];
++  return sum;
++  #endif
++}
++struct Group {
++  local_int_t row[4];
++  int diagonal_slot[4];
++  int valid,width;
++  size_t offset;
++};
++struct Data {
++  std::vector<Group> groups;
++  std::vector<size_t> level_begin;
++  std::vector<double> values;
++  std::vector<int> indices;
++  std::vector<int> lower_end;
++  double global_bytes=0;
++  void *gpu=0;
++  long long bytes() const {
++    return sizeof(Data)+groups.capacity()*sizeof(Group)+level_begin.capacity()*sizeof(size_t)
++      +values.capacity()*sizeof(double)+indices.capacity()*sizeof(int)+lower_end.capacity()*sizeof(int);
++  }
++};
++Data &get(const SparseMatrix &A){
++  if(!A.optimizationData)throw std::runtime_error("Opt16 data not initialized");
++  return *static_cast<Data*>(A.optimizationData);
++}
++#ifdef HPCG_OPT16_GPU_SPMV
++void prepare_gpu(SparseMatrix &A){
++  Data &d=get(A);int n=A.localNumberOfRows;std::vector<int> ptr(n+1,0);
++  for(int i=0;i<n;++i)ptr[i+1]=ptr[i]+A.nonzerosInRow[i];
++  std::vector<int> col(ptr[n]);std::vector<double> val(ptr[n]),diag(n);
++  for(int i=0;i<n;++i){diag[i]=*A.matrixDiagonal[i];for(int j=0;j<A.nonzerosInRow[i];++j){col[ptr[i]+j]=A.mtxIndL[i][j];val[ptr[i]+j]=A.matrixValues[i][j];}}
++  d.gpu=Opt16GpuCreate(n,A.localNumberOfColumns,ptr[n],ptr.data(),col.data(),val.data(),diag.data());
++}
++#endif
++void prepare_level(SparseMatrix &A){
++  static_assert(sizeof(local_int_t)==sizeof(int),"AVX2 gather requires int32 local indices");
++  const int n=A.localNumberOfRows;
++  std::vector<int> level(n,0);int level_count=0;
++  for(int i=0;i<n;++i){
++    int next=0;
++    for(int j=0;j<A.nonzerosInRow[i];++j){
++      const int c=A.mtxIndL[i][j];
++      if(c>=0&&c<i)next=std::max(next,level[c]+1);
++    }
++    level[i]=next;level_count=std::max(level_count,next+1);
++  }
++  // Check BOTH directions of every local dependency. This must not assume a grid.
++  for(int i=0;i<n;++i)for(int j=0;j<A.nonzerosInRow[i];++j){
++    int c=A.mtxIndL[i][j];
++    if(c>=0&&c<n&&c!=i){
++      if((c<i && level[c]>=level[i])||(c>i && level[c]<=level[i]))
++        throw std::runtime_error("Input pattern does not support dependency-preserving levels");
++    }
++  }
++  std::vector<std::vector<int> > rows(level_count);
++  for(int i=0;i<n;++i)rows[level[i]].push_back(i);
++  Data *d=new Data;
++  size_t group_count=0,slots=0;
++  for(int l=0;l<level_count;++l)group_count+=(rows[l].size()+3)/4;
++  d->groups.reserve(group_count);d->level_begin.reserve(level_count+1);
++  for(int l=0;l<level_count;++l){
++    d->level_begin.push_back(d->groups.size());
++    for(size_t k=0;k<rows[l].size();k+=4){
++      Group g={};g.valid=std::min<size_t>(4,rows[l].size()-k);g.offset=slots;
++      for(int lane=0;lane<4;++lane){
++        g.row[lane]=lane<g.valid?rows[l][k+lane]:0;g.diagonal_slot[lane]=-1;
++        if(lane<g.valid)g.width=std::max<int>(g.width,A.nonzerosInRow[g.row[lane]]);
++      }
++      slots+=4*g.width;d->groups.push_back(g);
++    }
++  }
++  d->level_begin.push_back(d->groups.size());
++  d->values.resize(slots,0.0);d->indices.resize(slots,0);
++  for(Group &g:d->groups)for(int lane=0;lane<g.valid;++lane){
++    int r=g.row[lane];
++    for(int j=0;j<A.nonzerosInRow[r];++j){
++      size_t z=g.offset+4*j+lane;
++      d->values[z]=A.matrixValues[r][j];d->indices[z]=A.mtxIndL[r][j];
++      if(A.mtxIndL[r][j]==r)g.diagonal_slot[lane]=j;
++    }
++    if(g.diagonal_slot[lane]<0)throw std::runtime_error("Missing diagonal");
++  }
++  A.optimizationData=d;
++}
++inline __m256d lane_values(const double *v,const Group &g){
++  return _mm256_setr_pd(v[g.row[0]],v[g.row[1]],v[g.row[2]],v[g.row[3]]);
++}
++inline __m256d refresh_diagonal(const SparseMatrix &A,Data &d,const Group &g){
++  double diag[4]={1,1,1,1};
++  for(int lane=0;lane<g.valid;++lane){
++    diag[lane]=*A.matrixDiagonal[g.row[lane]];
++    // TestCG changes diagonals AFTER OptimizeProblem; always use current values.
++    d.values[g.offset+4*g.diagonal_slot[lane]+lane]=diag[lane];
++  }
++  return _mm256_loadu_pd(diag);
++}
++inline void scatter(double *x,const Group &g,__m256d value){
++  double lane[4];_mm256_storeu_pd(lane,value);
++  for(int k=0;k<g.valid;++k)x[g.row[k]]=lane[k];
++}
++inline void smooth_group(const SparseMatrix &A,Data &d,const Group &g,const double *r,double *x){
++  __m256d diag=refresh_diagonal(A,d,g);
++  __m256d old=lane_values(x,g),sum=lane_values(r,g);
++  for(int j=0;j<g.width;++j){
++    size_t z=g.offset+4*j;
++    __m128i index=_mm_loadu_si128(reinterpret_cast<const __m128i*>(&d.indices[z]));
++    __m256d v=_mm256_loadu_pd(&d.values[z]);
++    __m256d xv=_mm256_i32gather_pd(x,index,8);
++    sum=_mm256_fnmadd_pd(v,xv,sum);
++  }
++  sum=_mm256_fmadd_pd(old,diag,sum);
++  scatter(x,g,_mm256_div_pd(sum,diag));
++}
++}
++
++int Opt16Prepare(SparseMatrix &A){
++  #ifdef HPCG_OPT16_ROW_SIMD
++  #ifdef HPCG_OPT16_ZERO_START
++  long long local_extra=0,global_extra=0;
++  for(SparseMatrix *p=&A;p;p=p->Ac){
++    Data *d=new Data;d->lower_end.resize(p->localNumberOfRows);
++    for(int i=0;i<p->localNumberOfRows;++i){
++      int j=0;while(j<p->nonzerosInRow[i] && p->mtxIndL[i][j]<i)++j;
++      int end=j;
++      // Fast path only after inspecting the actual local column indices.
++      // Unpartitioned sparse rows use a general filtered traversal instead.
++      for(;j<p->nonzerosInRow[i];++j)if(p->mtxIndL[i][j]<i){end=-1;break;}
++      d->lower_end[i]=end;
++    }
++    p->optimizationData=d;local_extra+=d->bytes();
++  }
++  MPI_Allreduce(&local_extra,&global_extra,1,MPI_LONG_LONG,MPI_SUM,MPI_COMM_WORLD);
++  get(A).global_bytes=global_extra;
++  #endif
++  #ifdef HPCG_OPT16_GPU_SPMV
++  if(!A.optimizationData)A.optimizationData=new Data;
++  prepare_gpu(A);long long local=Opt16GpuBytes(get(A).gpu),global=0;
++  for(SparseMatrix *p=&A;p;p=p->Ac)if(p->optimizationData)local+=get(*p).bytes();
++  MPI_Allreduce(&local,&global,1,MPI_LONG_LONG,MPI_SUM,MPI_COMM_WORLD);get(A).global_bytes=global;
++  #endif
++  return 0;
++  #endif
++  long long local_bytes=0;int level=0;
++  std::ostringstream description;description<<"{\"rank\":"<<A.geom->rank<<",\"levels\":[";
++  for(SparseMatrix *p=&A;p;p=p->Ac,++level){
++    prepare_level(*p);Data &d=get(*p);local_bytes+=d.bytes();
++    if(level)description<<",";
++    description<<"{\"level\":"<<level<<",\"rows\":"<<p->localNumberOfRows
++      <<",\"nonzeros\":"<<p->localNumberOfNonzeros<<",\"dependency_levels\":"<<d.level_begin.size()-1
++      <<",\"groups4\":"<<d.groups.size()<<",\"stored_slots\":"<<d.values.size()<<",\"local_bytes\":"<<d.bytes()<<"}";
++  }
++  long long global_bytes=0;
++  #ifdef HPCG_OPT16_GPU_SPMV
++  prepare_gpu(A);local_bytes+=Opt16GpuBytes(get(A).gpu);
++  #endif
++  MPI_Allreduce(&local_bytes,&global_bytes,1,MPI_LONG_LONG,MPI_SUM,MPI_COMM_WORLD);
++  get(A).global_bytes=static_cast<double>(global_bytes);
++  description<<"],\"global_extra_bytes\":"<<global_bytes<<"}\n";
++  const char *out=std::getenv("HPCG_OPT16_REPORT_DIR");
++  if(out){std::ostringstream name;name<<out<<"/layout-rank-"<<A.geom->rank<<".json";std::ofstream f(name.str().c_str());f<<description.str();}
++  return 0;
++}
++void Opt16Free(SparseMatrix &A){
++  #ifdef HPCG_OPT16_GPU_SPMV
++  if(A.optimizationData)Opt16GpuDestroy(get(A).gpu);
++  #endif
++  delete static_cast<Data*>(A.optimizationData);A.optimizationData=0;
++}
++double Opt16Memory(const SparseMatrix &A){return A.optimizationData?get(A).global_bytes:0.0;}
++void Opt16NotifyDiagonal(SparseMatrix &A){
++  #ifdef HPCG_OPT16_GPU_SPMV
++  if(A.optimizationData&&get(A).gpu){
++    std::vector<double> diag(A.localNumberOfRows);
++    for(int i=0;i<A.localNumberOfRows;++i)diag[i]=*A.matrixDiagonal[i];
++    Opt16GpuDiagonal(get(A).gpu,diag.data());
++  }
++  #endif
++}
++int Opt16OuterSpmv(const SparseMatrix &A,Vector &x,Vector &y){
++  #ifdef HPCG_OPT16_GPU_SPMV
++  if(A.optimizationData&&get(A).gpu){ExchangeHalo(A,x);Opt16GpuMultiply(get(A).gpu,x.values,y.values);return 0;}
++  #endif
++  return Opt16Spmv(A,x,y);
++}
++
++int Opt16Symgs(const SparseMatrix &A,const Vector &r,Vector &x){
++  ExchangeHalo(A,x);
++  #ifdef HPCG_OPT16_ROW_SIMD
++  const int n=A.localNumberOfRows;double *v=x.values;
++  for(int i=0;i<n;++i){double diag=*A.matrixDiagonal[i];double sum=r.values[i]-vector_row_dot(A,i,v);sum+=v[i]*diag;v[i]=sum/diag;}
++  for(int i=n-1;i>=0;--i){double diag=*A.matrixDiagonal[i];double sum=r.values[i]-vector_row_dot(A,i,v);sum+=v[i]*diag;v[i]=sum/diag;}
++  return 0;
++  #endif
++  Data &d=get(A);
++  // Every coupled local pair has an increasing level in the original row order.
++  // Rows in one level are independent; both triangular sweep dependencies remain.
++  for(size_t l=0;l+1<d.level_begin.size();++l)
++    for(size_t g=d.level_begin[l];g<d.level_begin[l+1];++g)smooth_group(A,d,d.groups[g],r.values,x.values);
++  for(size_t l=d.level_begin.size()-1;l>0;--l)
++    for(size_t g=d.level_begin[l];g>d.level_begin[l-1];--g)smooth_group(A,d,d.groups[g-1],r.values,x.values);
++  return 0;
++}
++#ifdef HPCG_OPT16_ZERO_START
++__attribute__((optimize("no-tree-vectorize")))
++int Opt16SymgsZero(const SparseMatrix &A,const Vector &r,Vector &x){
++  // Called ONLY immediately after MG explicitly zeros x on every rank.
++  // This is the same forward/backward sweep: the initially zero upper,
++  // diagonal and halo terms contribute nothing during the forward solve.
++  ExchangeHalo(A,x);Data &d=get(A);double *v=x.values;int n=A.localNumberOfRows;
++  for(int i=0;i<n;++i){
++    const double *a=A.matrixValues[i];const local_int_t *col=A.mtxIndL[i];
++    int end=d.lower_end[i];double sum=0;
++    if(end>=0){
++      double s0=0,s1=0,s2=0,s3=0;int j=0;
++      for(;j+3<end;j+=4){s0+=a[j]*v[col[j]];s1+=a[j+1]*v[col[j+1]];s2+=a[j+2]*v[col[j+2]];s3+=a[j+3]*v[col[j+3]];}
++      sum=(s0+s1)+(s2+s3);for(;j<end;++j)sum+=a[j]*v[col[j]];
++    }else{
++      for(int j=0;j<A.nonzerosInRow[i];++j)if(col[j]<i)sum+=a[j]*v[col[j]];
++    }
++    v[i]=(r.values[i]-sum)/(*A.matrixDiagonal[i]);
++  }
++  for(int i=n-1;i>=0;--i){double diag=*A.matrixDiagonal[i];double sum=r.values[i]-vector_row_dot(A,i,v);sum+=v[i]*diag;v[i]=sum/diag;}
++  return 0;
++}
++#endif
++int Opt16Spmv(const SparseMatrix &A,Vector &x,Vector &y){
++  ExchangeHalo(A,x);
++  #ifdef HPCG_OPT16_ROW_SIMD
++  #pragma omp parallel for
++  for(local_int_t i=0;i<A.localNumberOfRows;++i)y.values[i]=vector_row_dot(A,i,x.values);
++  return 0;
++  #endif
++  Data &d=get(A);
++  for(size_t i=0;i<d.groups.size();++i){
++    const Group &g=d.groups[i];refresh_diagonal(A,d,g);__m256d sum=_mm256_setzero_pd();
++    for(int j=0;j<g.width;++j){
++      size_t z=g.offset+4*j;
++      __m128i index=_mm_loadu_si128(reinterpret_cast<const __m128i*>(&d.indices[z]));
++      __m256d v=_mm256_loadu_pd(&d.values[z]),xv=_mm256_i32gather_pd(x.values,index,8);
++      sum=_mm256_fmadd_pd(v,xv,sum);
++    }
++    scatter(y.values,g,sum);
++  }
++  return 0;
++}
++int Opt16MG(const SparseMatrix &A,const Vector &r,Vector &x){
++  ZeroVector(x);int error=0;
++  if(A.mgData){
++    for(int i=0;i<A.mgData->numberOfPresmootherSteps;++i){
++      #ifdef HPCG_OPT16_ZERO_START
++      error+=(i==0?Opt16SymgsZero(A,r,x):Opt16Symgs(A,r,x));
++      #else
++      error+=Opt16Symgs(A,r,x);
++      #endif
++    }
++    if(error)return error;
++    error=Opt16Spmv(A,x,*A.mgData->Axf);if(error)return error;
++    error=ComputeRestriction_ref(A,r);if(error)return error;
++    error=Opt16MG(*A.Ac,*A.mgData->rc,*A.mgData->xc);if(error)return error;
++    error=ComputeProlongation_ref(A,x);if(error)return error;
++    for(int i=0;i<A.mgData->numberOfPostsmootherSteps;++i)error+=Opt16Symgs(A,r,x);
++  }else{
++    #ifdef HPCG_OPT16_ZERO_START
++    error=Opt16SymgsZero(A,r,x);
++    #else
++    error=Opt16Symgs(A,r,x);
++    #endif
++  }
++  return error;
++}
++int Opt16Dot(local_int_t n,const Vector &x,const Vector &y,double &result,double &allreduce){
++  double sum=0;const double *a=x.values,*b=y.values;
++  #pragma omp parallel for simd reduction(+:sum)
++  for(local_int_t i=0;i<n;++i)sum+=a[i]*b[i];
++  double begin=mytimer();MPI_Allreduce(&sum,&result,1,MPI_DOUBLE,MPI_SUM,MPI_COMM_WORLD);allreduce+=mytimer()-begin;
++  return 0;
++}
++int Opt16Wax(local_int_t n,double alpha,const Vector &x,double beta,const Vector &y,Vector &w){
++  const double *a=x.values,*b=y.values;double *out=w.values;
++  if(alpha==1.0){
++    #pragma omp parallel for simd
++    for(local_int_t i=0;i<n;++i)out[i]=a[i]+beta*b[i];
++  }else if(beta==1.0){
++    #pragma omp parallel for simd
++    for(local_int_t i=0;i<n;++i)out[i]=alpha*a[i]+b[i];
++  }else{
++    #pragma omp parallel for simd
++    for(local_int_t i=0;i<n;++i)out[i]=alpha*a[i]+beta*b[i];
++  }
++  return 0;
++}
+--- /dev/null
++++ b/src/Opt16Kernels.hpp
+@@ -0,0 +1,16 @@
++#ifndef HPCG_OPT16_KERNELS_HPP
++#define HPCG_OPT16_KERNELS_HPP
++#include "SparseMatrix.hpp"
++#include "CGData.hpp"
++#include "Vector.hpp"
++int Opt16Prepare(SparseMatrix &A);
++void Opt16Free(SparseMatrix &A);
++double Opt16Memory(const SparseMatrix &A);
++int Opt16Spmv(const SparseMatrix &A,Vector &x,Vector &y);
++int Opt16OuterSpmv(const SparseMatrix &A,Vector &x,Vector &y);
++void Opt16NotifyDiagonal(SparseMatrix &A);
++int Opt16Symgs(const SparseMatrix &A,const Vector &r,Vector &x);
++int Opt16MG(const SparseMatrix &A,const Vector &r,Vector &x);
++int Opt16Dot(local_int_t n,const Vector &x,const Vector &y,double &result,double &allreduce);
++int Opt16Wax(local_int_t n,double alpha,const Vector &x,double beta,const Vector &y,Vector &w);
++#endif
+--- a/src/OptimizeProblem.cpp
++++ b/src/OptimizeProblem.cpp
+@@ -1,3 +1,4 @@
++#include "Opt16Kernels.hpp"
+ 
+ //@HEADER
+ // ***************************************************
+@@ -35,73 +36,12 @@
+   @see GenerateProblem
+ */
+ int OptimizeProblem(SparseMatrix & A, CGData & data, Vector & b, Vector & x, Vector & xexact) {
+-
+-  // This function can be used to completely transform any part of the data structures.
+-  // Right now it does nothing, so compiling with a check for unused variables results in complaints
+-
+-#if defined(HPCG_USE_MULTICOLORING)
+-  const local_int_t nrow = A.localNumberOfRows;
+-  std::vector<local_int_t> colors(nrow, nrow); // value `nrow' means `uninitialized'; initialized colors go from 0 to nrow-1
+-  int totalColors = 1;
+-  colors[0] = 0; // first point gets color 0
+-
+-  // Finds colors in a greedy (a likely non-optimal) fashion.
+-
+-  for (local_int_t i=1; i < nrow; ++i) {
+-    if (colors[i] == nrow) { // if color not assigned
+-      std::vector<int> assigned(totalColors, 0);
+-      int currentlyAssigned = 0;
+-      const local_int_t * const currentColIndices = A.mtxIndL[i];
+-      const int currentNumberOfNonzeros = A.nonzerosInRow[i];
+-
+-      for (int j=0; j< currentNumberOfNonzeros; j++) { // scan neighbors
+-        local_int_t curCol = currentColIndices[j];
+-        if (curCol < i) { // if this point has an assigned color (points beyond `i' are unassigned)
+-          if (assigned[colors[curCol]] == 0)
+-            currentlyAssigned += 1;
+-          assigned[colors[curCol]] = 1; // this color has been used before by `curCol' point
+-        } // else // could take advantage of indices being sorted
+-      }
+-
+-      if (currentlyAssigned < totalColors) { // if there is at least one color left to use
+-        for (int j=0; j < totalColors; ++j)  // try all current colors
+-          if (assigned[j] == 0) { // if no neighbor with this color
+-            colors[i] = j;
+-            break;
+-          }
+-      } else {
+-        if (colors[i] == nrow) {
+-          colors[i] = totalColors;
+-          totalColors += 1;
+-        }
+-      }
+-    }
+-  }
+-
+-  std::vector<local_int_t> counters(totalColors);
+-  for (local_int_t i=0; i<nrow; ++i)
+-    counters[colors[i]]++;
+-
+-  // form in-place prefix scan
+-  local_int_t old=counters[0], old0;
+-  for (local_int_t i=1; i < totalColors; ++i) {
+-    old0 = counters[i];
+-    counters[i] = counters[i-1] + old;
+-    old = old0;
+-  }
+-  counters[0] = 0;
+-
+-  // translate `colors' into a permutation
+-  for (local_int_t i=0; i<nrow; ++i) // for each color `c'
+-    colors[i] = counters[colors[i]]++;
+-#endif
+-
+-  return 0;
++  return Opt16Prepare(A);
+ }
+ 
+ // Helper function (see OptimizeProblem.hpp for details)
+ double OptimizeProblemMemoryUse(const SparseMatrix & A) {
+ 
+-  return 0.0;
++  return Opt16Memory(A);
+ 
+ }
+--- a/src/SparseMatrix.hpp
++++ b/src/SparseMatrix.hpp
+@@ -75,6 +75,8 @@
+ #endif
+ };
+ typedef struct SparseMatrix_STRUCT SparseMatrix;
++void Opt16Free(SparseMatrix &A);
++void Opt16NotifyDiagonal(SparseMatrix &A);
+ 
+ /*!
+   Initializes the known system matrix data structure members to 0.
+@@ -83,6 +85,7 @@
+  */
+ inline void InitializeSparseMatrix(SparseMatrix & A, Geometry * geom) {
+   A.title = 0;
++  A.optimizationData = 0;
+   A.geom = geom;
+   A.totalNumberOfRows = 0;
+   A.totalNumberOfNonzeros = 0;
+@@ -141,6 +144,7 @@
+     double * dv = diagonal.values;
+     assert(A.localNumberOfRows==diagonal.localLength);
+     for (local_int_t i=0; i<A.localNumberOfRows; ++i) *(curDiagA[i]) = dv[i];
++    Opt16NotifyDiagonal(A);
+   return;
+ }
+ /*!
+@@ -149,6 +153,7 @@
+   @param[in] A the known system matrix
+  */
+ inline void DeleteMatrix(SparseMatrix & A) {
++  Opt16Free(A);
+ 
+ #ifndef HPCG_CONTIGUOUS_ARRAYS
+   for (local_int_t i = 0; i< A.localNumberOfRows; ++i) {

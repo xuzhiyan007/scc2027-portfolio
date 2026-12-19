@@ -1,0 +1,10 @@
+ranks,repeat,sites,steps,simulation_s,total_s,launcher_wall_s,mlups,report
+1,1,105337,10000,82.4,82.6,82.96494913600009,12.783616504854368,/opt/HemePure/experiments/task1-scaling-20261025/np1-repeat1/report.txt
+2,1,105337,10000,75.9,76.1,76.50774672800026,13.878392621870882,/opt/HemePure/experiments/task1-scaling-20261025/np2-repeat1/report.txt
+4,1,105337,10000,26.1,26.3,26.621478538000247,40.35900383141762,/opt/HemePure/experiments/task1-scaling-20261025/np4-repeat1/report.txt
+2,2,105337,10000,86.4,86.7,87.07023558000037,12.191782407407407,/opt/HemePure/experiments/task1-scaling-20261025/np2-repeat2/report.txt
+4,2,105337,10000,26.0,26.1,26.474623236999832,40.51423076923077,/opt/HemePure/experiments/task1-scaling-20261025/np4-repeat2/report.txt
+1,2,105337,10000,82.1,82.4,82.7641048559999,12.83032886723508,/opt/HemePure/experiments/task1-scaling-20261025/np1-repeat2/report.txt
+4,3,105337,10000,26.1,26.2,26.621951040999647,40.35900383141762,/opt/HemePure/experiments/task1-scaling-20261025/np4-repeat3/report.txt
+1,3,105337,10000,79.8,80.1,80.41098920799959,13.200125313283209,/opt/HemePure/experiments/task1-scaling-20261025/np1-repeat3/report.txt
+2,3,105337,10000,73.7,74.0,74.35199020399978,14.292672998643146,/opt/HemePure/experiments/task1-scaling-20261025/np2-repeat3/report.txt

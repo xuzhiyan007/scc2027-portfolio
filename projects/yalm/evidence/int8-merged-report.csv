@@ -1,0 +1,5 @@
+input_tokens,output_tokens,samples_per_cell,fp16_ttft_ms,int8_ttft_ms,ttft_increase_percent,tpot_decrease_percent
+128,64,6,249.783,320.408,28.27,33.47
+512,64,6,1024.291,1298.209,26.74,32.74
+1024,64,6,2109.175,2671.377,26.66,31.97
+2048,64,6,4478.597,5569.515,24.36,30.43
